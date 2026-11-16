@@ -132,7 +132,8 @@ struct HomeView: View {
 
     private func statCells(_ v: CreatureVitals) -> some View {
         HStack(spacing: 6) {
-            cell("SERIE", String(format: "%02d", min(99, store.streak))) {
+            // Demo: eine Woche Serie passend zum Bonus (+5 % pro Tag in Folge)
+            cell("SERIE", String(format: "%02d", min(99, store.state.demoOn ? 7 : store.streak))) {
                 Text(v.streakBonus > 0 ? "BONUS +\(Int((v.streakBonus * 100).rounded())) %" : "TAGE AM STÜCK")
                     .font(mono(9, v.streakBonus > 0 ? .bold : .regular)).foregroundStyle(v.streakBonus > 0 ? Color.signal : Color.muted)
             }
@@ -213,8 +214,9 @@ struct HomeView: View {
     /// Resonanz: eine Welle, die ruhig und gleichmäßig läuft, wenn die letzte Meditation nicht lange her ist,
     /// und immer unruhiger wird, je länger sie zurückliegt
     private var resonanceBox: some View {
-        let calm = store.eegCalm
-        let h = store.hoursSinceKind(.mind)
+        let demo = store.state.demoOn
+        let calm = demo ? 0.78 : store.eegCalm
+        let h = demo ? 4 : store.hoursSinceKind(.mind)
         let state: String = calm >= 0.7 ? "RUHIG" : (calm >= 0.4 ? "WACH" : (calm >= 0.15 ? "UNRUHIG" : "RAUSCHEN"))
         let since: String = h >= 999 ? "NOCH KEINE MEDITATION"
             : (h < 48 ? "MEDITATION VOR \(String(format: "%02d", Int(h))) H" : "MEDITATION VOR \(Int(h / 24)) T")
@@ -236,8 +238,7 @@ struct HomeView: View {
         Button(action: onRelease) {
             HStack(spacing: 8) {
                 Rectangle().fill(Color.grow(1)).frame(width: PX * 3, height: PX * 3)
-                Text("AUSGEWACHSEN").font(labelFont(11)).tracking(0.8)
-                Text("// BEREIT FÜR DIE FREIHEIT").font(mono(9)).foregroundStyle(Color.muted)
+                Text("AUSGEWACHSEN").font(labelFont(11)).tracking(0.8).lineLimit(1).fixedSize()
                 Spacer()
                 Text("FREILASSEN").font(labelFont(11)).tracking(0.8).foregroundStyle(Color.grow(1))
                 PixelIcon(rows: PixelIcon.arrow, color: .grow(1))

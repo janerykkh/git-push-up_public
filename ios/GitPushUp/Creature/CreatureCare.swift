@@ -255,7 +255,7 @@ extension Store {
         let tot = max(0.001, state.demoS + state.demoT + state.demoM)
         let days = Int((g * 60).rounded())
         let rate = CreatureModel.goodRate * 0.85
-        let today = state.log.filter { $0.ts >= startOfDay() }.count
+        let today = max(3, state.log.filter { $0.ts >= startOfDay() }.count)
         return CreatureVitals(g: g, ratePerDay: rate,
                               etaDays: g >= 1 ? nil : (1 - g) * CreatureModel.growthGoal / rate,
                               shares: (state.demoS / tot, state.demoT / tot, state.demoM / tot),

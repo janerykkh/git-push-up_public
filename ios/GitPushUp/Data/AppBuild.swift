@@ -1,4 +1,4 @@
 /// Wird bei jeder Änderung hochgezählt. Steht unten in den Einstellungen, damit man sieht, ob der neue Code auf dem iPhone ist.
 enum AppBuild {
-    static let id = "23 · Resonanz-Welle"
+    static let id = "24 · Demo stimmig, Freilassen-Balken"
 }

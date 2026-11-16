@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>git push-up</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="push-up">
+<meta name="theme-color" content="#04070a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="style.css?v=19">
+</head>
+<body>
+<div id="errBox" hidden style="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#3a0d0d;color:#ffd6d6;font:12px/1.4 ui-monospace,Menlo,monospace;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));white-space:pre-wrap"></div>
+<script>
+  window.addEventListener("error",function(e){var u=(e.target&&(e.target.src||e.target.href))||"";if(u&&u.indexOf(location.origin)!==0)return;var b=document.getElementById("errBox");b.hidden=false;b.textContent+="FEHLER: "+(e.message||(e.target&&e.target.src)||(e.target&&e.target.href)||"unbekannt")+"\n";},true);
+  // Update-Prüfung: GitHub Pages speichert index.html bis zu 10 Minuten. version.json wird immer frisch geladen;
+  // ist sie neuer als diese Seite, lädt die App sich einmal mit neuer Adresse neu und umgeht so den Zwischenspeicher.
+  var BUILD = "19";
+  try {
+    fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.v || j.v === BUILD) return;
+      var key = "gpu-reload-" + j.v;
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+      location.replace(location.pathname + "?v=" + j.v);
+    }).catch(function () {});
+  } catch (e) {}
+  // Zoomen per Pinch und Doppeltippen verhindern (iOS ignoriert user-scalable teilweise)
+  document.addEventListener("gesturestart",function(e){e.preventDefault();},{passive:false});
+  document.addEventListener("touchmove",function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});
+  var lastTouch=0;document.addEventListener("touchend",function(e){var t=Date.now();if(t-lastTouch<300&&!(e.target.closest&&e.target.closest("input,button,label,a,canvas")))e.preventDefault();lastTouch=t;},{passive:false});
+  if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update();});});}
+</script>
+
+<!-- START + STATISTIK -->
+<main id="home" class="screen">
+  <header class="bar">
+    <span class="brand">GIT PUSH-UP</span>
+    <span class="sysline" id="sysline"></span>
+    <button class="gear" id="toSettings" type="button" aria-label="Einstellungen">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M21.5 12h-2.6M5.1 12H2.5M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8M18.7 18.7l-1.8-1.8M7.1 7.1 5.3 5.3"/></svg>
+    </button>
+  </header>
+
+  <section class="quick" id="quick"></section>
+
+  <button class="recBanner" id="recBanner" type="button" hidden></button>
+
+  <button class="go" id="goBtn" type="button"><span id="goLabel">ÜBUNG</span><small id="roundInfo"></small></button>
+
+  <section class="hangar">
+    <div class="hud tl">BODY SCAN · JETZT</div>
+    <div class="hud tr" id="hudR"></div>
+    <canvas id="bodyCanvas" aria-label="Drehendes Körpermodell, erschöpfte Muskeln leuchten grün"></canvas>
+    <div class="hud bl">TIPPEN · ZIEHEN</div>
+    <div class="hud br" id="hudB"></div>
+  </section>
+
+  <section class="mInfo" id="mInfo" hidden>
+    <div class="mInfoHead">
+      <span class="mInfoName" id="mInfoName"></span>
+      <button class="gear" id="mInfoClose" type="button" aria-label="Auswahl aufheben">✕</button>
+    </div>
+    <div class="mInfoPct"><b id="mInfoPct"></b><span id="mInfoSub"></span></div>
+    <span class="meter"><i id="mInfoBar"></i></span>
+    <p class="small" id="mInfoEx"></p>
+    <button class="btn ok" id="mInfoGo" type="button"></button>
+  </section>
+
+  <section class="block">
+    <div class="panelHead"><h2>AUSLASTUNG</h2><span class="small">grün = erschöpft, dunkel = erholt</span></div>
+    <div id="muscles"></div>
+  </section>
+
+  <nav class="tabs" role="tablist" id="periodSeg">
+    <button type="button" data-p="day" aria-selected="true">TAG</button>
+    <button type="button" data-p="week">WOCHE</button>
+    <button type="button" data-p="month">MONAT</button>
+    <button type="button" data-p="year">JAHR</button>
+  </nav>
+
+  <section class="block">
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section class="block">
+    <h2 id="chartTitle">AKTIVITÄT</h2>
+    <div class="chart" id="chart"></div>
+  </section>
+
+  <section class="block">
+    <h2>KATEGORIEN</h2>
+    <div class="catBars" id="catBars"></div>
+  </section>
+
+  <section class="block">
+    <div class="panelHead"><h2>ZIELE &amp; REKORDE</h2><span class="small" id="reviewInfo"></span></div>
+    <ul class="rows" id="progress"></ul>
+  </section>
+
+  <section class="block">
+    <h2>VERLAUF</h2>
+    <ul class="rows" id="log"></ul>
+  </section>
+  <p class="foot">* Halteübungen: 1 Wdh. pro 3 s · Übungen pro Seite zählen doppelt</p>
+</main>
+
+<!-- REKORDTAG -->
+<main id="record" class="screen" hidden>
+  <header class="bar">
+    <button class="link" id="recBack" type="button">← ZURÜCK</button>
+    <span class="brand" style="color:var(--amber)">REKORDTAG</span>
+    <span></span>
+  </header>
+  <p class="small" id="recIntro">Fünf kurze Tests. Jeweils so viel wie sauber geht, dann aufhören. Zwischen den Tests 2–3 Minuten Pause. Du musst nicht alle auf einmal machen, heute reicht.</p>
+  <ul class="rows recList" id="recList"></ul>
+  <div id="recTest" class="recTest" hidden>
+    <h1 class="exName" id="recName"></h1>
+    <div class="figure" id="recFigure"></div>
+    <p class="cue" id="recHow"></p>
+    <div class="timerRow" id="recTimerRow" hidden>
+      <button class="btn" id="recTimerBtn" type="button">TIMER STARTEN</button>
+      <span class="timer" id="recTimerVal">0 s</span>
+    </div>
+    <form class="partial" id="recForm">
+      <label for="recIn" id="recLabel">Wie viele hast du geschafft?</label>
+      <div class="partialRow">
+        <input id="recIn" type="number" inputmode="numeric" min="1" step="1" required>
+        <button class="btn ok" type="submit">SPEICHERN</button>
+      </div>
+    </form>
+  </div>
+  <button class="btn ok" id="recFinish" type="button" hidden>REKORDTAG ABSCHLIESSEN</button>
+</main>
+
+<!-- ÜBUNG -->
+<main id="exercise" class="screen" hidden>
+  <header class="bar">
+    <span class="cat" id="exCat"></span>
+    <span></span>
+    <button class="gear" id="exClose" type="button" aria-label="Zurück">✕</button>
+  </header>
+  <h1 class="exName" id="exName"></h1>
+  <div class="figure" id="figure"></div>
+  <div class="target"><b id="exTarget"></b><span id="exUnit"></span></div>
+    <p class="cue" id="exCue"></p>
+  <p class="note" id="exNote" hidden></p>
+  <p class="why" id="exWhy"></p>
+  <div class="timerRow" id="timerRow" hidden>
+    <button class="btn" id="timerBtn" type="button">TIMER STARTEN</button>
+    <span class="timer" id="timerVal">0 s</span>
+  </div>
+  <div class="actions" id="doneRow">
+    <button class="btn ok" id="okBtn" type="button">GESCHAFFT</button>
+    <button class="btn" id="noBtn" type="button">NICHT GESCHAFFT</button>
+  </div>
+  <form class="partial" id="partialForm" hidden>
+    <label for="partialIn" id="partialLabel">Wie viele hast du geschafft?</label>
+    <div class="partialRow">
+      <input id="partialIn" type="number" inputmode="numeric" min="0" step="1" required>
+      <button class="btn ok" type="submit">SPEICHERN</button>
+    </div>
+  </form>
+  <button class="link" id="skipBtn" type="button">passt gerade nicht</button>
+</main>
+
+<!-- FERTIG -->
+<main id="done" class="screen done" hidden>
+  <div class="stamp" id="doneIcon">INSTALLED</div>
+  <p class="doneText" id="doneText"></p>
+</main>
+
+<!-- EINSTELLUNGEN -->
+<main id="settings" class="screen" hidden>
+  <header class="bar">
+    <button class="link" id="settingsBack" type="button">← ZURÜCK</button>
+    <span class="brand">EINSTELLUNGEN</span>
+    <span></span>
+  </header>
+
+  <section class="block">
+    <h2>BACKUP AUF GITHUB</h2>
+    <p class="small">Sichert deinen Verlauf einmal am Tag in dein privates Repo. Der Schlüssel bleibt nur auf diesem Gerät.</p>
+    <label class="field">REPO
+      <input id="bkRepo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="nutzer/mein-backup-repo">
+    </label>
+    <label class="field">TOKEN
+      <input id="bkToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
+    </label>
+    <div class="actions">
+      <button class="btn ok" id="bkSave" type="button">SPEICHERN &amp; SICHERN</button>
+      <button class="btn" id="bkRestore" type="button">AUS BACKUP LADEN</button>
+    </div>
+    <p class="small" id="bkStatus"></p>
+  </section>
+
+  <section class="block" id="equipPanel" hidden>
+    <h2>GERÄTE</h2>
+    <p class="small">Übungen mit diesen Geräten kommen nur, wenn sie eingeschaltet sind.</p>
+    <div id="equipList"></div>
+  </section>
+
+  <section class="block">
+    <h2>REKORDE</h2>
+    <p class="small" id="recSettingsInfo"></p>
+    <div id="recEdit" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="actions">
+      <button class="btn ok" id="recSave" type="button">REKORDE SPEICHERN</button>
+      <button class="btn" id="recNow" type="button">REKORDTAG MACHEN</button>
+    </div>
+    <p class="small" id="recSaveInfo"></p>
+  </section>
+
+  <section class="block">
+    <h2>DATEN</h2>
+    <p class="small" id="dataInfo"></p>
+    <div class="actions">
+      <button class="btn" id="undoBtn" type="button">LETZTEN EINTRAG LÖSCHEN</button>
+    </div>
+    <div class="confirm" id="undoConfirm" hidden>
+      <span id="undoText"></span>
+      <div class="actions">
+        <button class="btn danger" id="undoYes" type="button">LÖSCHEN</button>
+        <button class="btn" id="undoNo" type="button">ABBRECHEN</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="exercises.js?v=19"></script>
+<script src="body3d.js?v=19"></script>
+<script src="app.js?v=19"></script>
+</body>
+</html>

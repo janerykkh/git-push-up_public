@@ -7,12 +7,13 @@ Im Glaskasten oben lebt ein kleines Alien-Wesen, das es so nur einmal gibt. Es w
 von einer Zelle aus wenigen Pixeln zu einer Kreatur, und *wie* es aussieht, hängt davon ab, *was* man trainiert.
 
 <p align="center">
-  <img src="docs/screen-start.png" width="260" alt="Startbildschirm mit Glaskasten, Wesen und Datenblatt">
+  <img src="docs/screen-stage-tag06.png" width="260" alt="Tag 6: eine Zelle aus wenigen Pixeln">
   &nbsp;
-  <img src="docs/screen-akte-koerper.png" width="260" alt="Laborakte mit Körper-Scan und Muskelkarte">
+  <img src="docs/screen-stage-tag41.png" width="260" alt="Tag 41: Jungtier">
   &nbsp;
-  <img src="docs/screen-dehnen.png" width="260" alt="Übung mit Pixel-Strichfigur">
+  <img src="docs/screen-stage-tag60.png" width="260" alt="Tag 60: ausgewachsen, bereit zum Freilassen">
 </p>
+<p align="center"><sub>Dasselbe Wesen an Tag 6, 41 und 60 (Screenshots im Demo-Modus, der das Wachstum vorspult)</sub></p>
 
 <p align="center"><img src="docs/creature-growth.png" width="900" alt="Wachstum eines Wesens von der Zelle bis ausgewachsen"></p>
 
@@ -35,10 +36,13 @@ von einer Zelle aus wenigen Pixeln zu einer Kreatur, und *wie* es aussieht, hän
   **Pulsmessung** mit Kamera und Blitz als Spielerei.
 
 <p align="center">
-  <img src="docs/screen-akte-pensum.png" width="260" alt="Wochenpensum und Puls in der Laborakte">
+  <img src="docs/screen-akte-pensum.png" width="260" alt="Laborakte: Wochenpensum und Pflege der letzten 14 Tage">
   &nbsp;
-  <img src="docs/screen-meditation.png" width="260" alt="Meditations-Timer">
+  <img src="docs/screen-akte-koerper.png" width="260" alt="Laborakte: drehbarer Körper-Scan mit Muskelkarte">
+  &nbsp;
+  <img src="docs/screen-dehnen.png" width="260" alt="Übung mit Pixel-Strichfigur">
 </p>
+<p align="center"><img src="docs/screen-meditation.png" width="260" alt="Meditations-Timer"></p>
 
 ## Das Wesen
 

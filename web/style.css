@@ -80,7 +80,7 @@ input[type=range] { width: 100%; accent-color: var(--signal); }
 
 /* Startbildschirm */
 .home { display: flex; flex-direction: column; height: 100%; }
-.tank { position: relative; flex: none; overflow: hidden; background: #dedfdc; touch-action: manipulation; }
+.tank { position: relative; flex: none; height: calc(38vh + env(safe-area-inset-top, 0px)); min-height: 220px; overflow: hidden; background: #dedfdc; touch-action: manipulation; }
 .tank canvas, .tank img { position: absolute; left: 0; top: 0; image-rendering: pixelated; image-rendering: crisp-edges; }
 .tank .loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 11px; letter-spacing: .1em; }
 .tank .preview { position: absolute; left: 12px; bottom: 30px; background: var(--fg); color: var(--bg); padding: 3px 6px; font-weight: 700; font-size: 10px; }

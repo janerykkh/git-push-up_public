@@ -24,24 +24,33 @@ const cssPx = (cv, w, hh) => { cv.style.width = w * PX + "px"; cv.style.height =
 /**
  * get(): { seed, g, traits, vigor, sleepy } – wird bei jedem Bild neu gefragt (Zeitraffer, Demo, Pflege)
  */
-export function tankView(W, H, get) {
-  const w = Math.ceil(W / PX), hh = Math.ceil(H / PX);
-  const G = labGeo(w, hh);
-  const floorPt = G.feetY * PX, ceilPt = G.ct * PX;
-  const el = h("div.tank", { style: { height: H + "px" } }, h("div.loading.label", "LABOR WIRD BELEUCHTET …"));
+export function tankView(get) {
+  const el = h("div.tank", h("div.loading.label", "LABOR WIRD BELEUCHTET …"));
   const cv = h("canvas"), shadow = h("div", { style: { position: "absolute", height: PX * 2 + "px", background: "rgba(0,0,0,.08)" } });
   const ctx = cv.getContext("2d");
-  let built = false, n = 0, topF = 0.4, botF = 0.6, fl = 0, lastSeed = -1, G0 = null, nextBlink = 0, blinkUntil = 0, wantN = 8;
+  let W = 0, H = 0, floorPt = 0, ceilPt = 0, built = false, layers = [];
+  let n = 0, topF = 0.4, botF = 0.6, fl = 0, lastSeed = -1, G0 = null, nextBlink = 0, blinkUntil = 0, wantN = 8, gen = 0;
 
-  // Labor erst nach dem ersten Bild rechnen, damit die Seite sofort steht
-  scene(w, hh).then(s => {
-    const bg = copy(s.bg), gl = copy(s.glass);
-    el.querySelector(".loading")?.remove();
-    el.prepend(cssPx(bg, w, hh), shadow, cv, cssPx(gl, w, hh));
-    built = true;
-  });
+  /** Größe messen; das Labor wird für jede neue Größe einmal gerechnet */
+  const setup = () => {
+    const r = el.getBoundingClientRect(), nw = Math.round(r.width), nh = Math.round(r.height);
+    if (nw < 16 || nh < 16 || (nw === W && nh === H)) return;
+    W = nw; H = nh;
+    const w = Math.ceil(W / PX), hh = Math.ceil(H / PX), G = labGeo(w, hh), my = ++gen;
+    floorPt = G.feetY * PX; ceilPt = G.ct * PX;
+    scene(w, hh).then(s => {
+      if (my !== gen) return;
+      layers.forEach(l => l.remove());
+      layers = [cssPx(copy(s.bg), w, hh), cssPx(copy(s.glass), w, hh)];
+      el.querySelector(".loading")?.remove();
+      el.prepend(layers[0], shadow, cv, layers[1]);
+      built = true;
+    });
+  };
+  if (window.ResizeObserver) new ResizeObserver(setup).observe(el);
 
   everyFrame(el, t => {
+    setup();
     if (!built) return;
     const p = get();
     if (!p) return;

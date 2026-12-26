@@ -13,10 +13,8 @@ export const actions = {};
 // ---------------------------------------------------------------- Startseite
 
 export function homeScreen() {
-  const app = document.getElementById("app");
-  const W = app.clientWidth, H = Math.round(window.innerHeight * 0.38 + safeTop());
   let preview = null;
-  const tank = tankView(W, H, () => {
+  const tank = tankView(() => {
     const c = store.state.creature;
     if (!c) return null;
     const v = cachedVitals();
@@ -58,14 +56,6 @@ function cachedVitals() {
 /** Zeitraffer mit den jetzigen Anteilen */
 const traitsAt = (v, g) => traitsFrom(v.shares, g);
 const traitsFrom = (s, g) => Traits.from(Math.min(1, 3 * s.s * g), Math.min(1, 3 * s.t * g), Math.min(1, 3 * s.m * g));
-
-function safeTop() {
-  const d = h("div", { style: { position: "fixed", top: "env(safe-area-inset-top)", visibility: "hidden" } });
-  document.body.append(d);
-  const v = d.getBoundingClientRect().top;
-  d.remove();
-  return v;
-}
 
 function sheetParts() {
   const v = cachedVitals(), c = store.state.creature, demo = store.state.demoOn;
@@ -228,7 +218,7 @@ export function eggScreen() {
     ui.append(h("div.hatch.px",
       h("div", { style: { display: "flex", alignItems: "center", gap: "6px" } }, h("span.label", `EI ${pad2(seeds.indexOf(chosen) + 1)} // SCHEMA`), h("span", { style: { flex: 1 } }), sw),
       inp,
-      h("button.btn.fill.display.press", { type: "button", style: { "--c": C.signal, fontSize: "22px", minHeight: "50px", color: "#fff" }, onclick: () => { store.hatch(chosen, name); actions.base(); } }, "AUSBRÜTEN")));
+      h("button.btn.fill.display.press", { type: "button", style: { "--c": C.signal, fontSize: "22px", minHeight: "50px", color: "#fff" }, onclick: () => { document.activeElement?.blur(); window.scrollTo(0, 0); store.hatch(chosen, name); actions.base(); } }, "AUSBRÜTEN")));
   };
   renderUI();
 

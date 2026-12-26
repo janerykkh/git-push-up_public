@@ -49,7 +49,7 @@ function defaults() {
     log: [], deleted: [], trainer: { baseline: null, baselineDate: 0, pending: {}, targets: {}, updated: 0 },
     lastCat: null, lastEx: null, period: "day", backupRepo: "", lastBackup: 0, muscleScale: {}, protein: [],
     creature: null, rests: [], archive: [],
-    demoOn: false, demoG: 0.85, demoS: 0.4, demoT: 0.25, demoM: 0.35, installSeen: false,
+    demoOn: false, demoG: 0.85, demoS: 0.4, demoT: 0.25, demoM: 0.35, installSeen: false, level: null,
   };
 }
 
@@ -94,10 +94,17 @@ export const store = {
   markerValue(id) {
     const b = this.state.trainer.baseline;
     if (b && b[id] != null) return b[id];
-    return (MARKERS.find(m => m.id === id) || { fallback: 10 }).fallback;
+    return (MARKERS.find(m => m.id === id) || { fallback: 10 }).fallback * level().scale;
+  },
+  get pensum() { return level().pensum; },
+  /** Level setzen; ohne Rekordtag werden die Ziele daraus neu berechnet */
+  setLevel(id) {
+    this.state.level = id;
+    if (!this.hasBaseline) this.recomputeTargets(true);
+    this.saveTrainer();
   },
   estMax(ex) {
-    if (!ex.marker) return ex.base / MODEL.workFraction;
+    if (!ex.marker) return ex.base / MODEL.workFraction * (ex.kind === "strength" ? level().scale : 1);
     return Math.max(1, this.markerValue(ex.marker) * (ex.factor ?? 1));
   },
   roundTarget(ex, v) {
@@ -395,6 +402,18 @@ export const store = {
 
 export const TARGETS = { strengthSets: 15, stretchCount: 7, neuroMinutes: 35, activeDays: 7 };
 
+/**
+ * Fitnesslevel (nach dem Ausbrüten gefragt): setzt die Startwerte (angenommenes Maximum ohne Rekordtag)
+ * und das Wochenpensum. Das Wachstum bleibt gleich: Punkte werden so umgerechnet, dass das eigene Pensum
+ * auf jedem Level gleich viel bringt.
+ */
+export const LEVELS = {
+  low: { label: "UNTER 5", scale: 0.45, pensum: { strengthSets: 10, stretchCount: 5, neuroMinutes: 20, activeDays: 5 } },
+  mid: { label: "5 BIS 20", scale: 1, pensum: TARGETS },
+  high: { label: "MEHR ALS 20", scale: 1.6, pensum: { strengthSets: 20, stretchCount: 10, neuroMinutes: 50, activeDays: 7 } },
+};
+const level = () => LEVELS[store.state.level] || LEVELS.mid;
+
 export function startOfDay(t = now()) { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
 const addDays = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
 function isoWeekKey(t) {
@@ -412,13 +431,19 @@ export const CM = {
   mix: { strength: 0.6, stretch: 0.25, mind: 0.15 },
 };
 
-function careWeight(l) {
+function rawCareWeight(l) {
   const ex = EX[l.ex];
   if (!ex) return ["strength", 0];
   if (l.test) return ["strength", 1];
   if (ex.kind === "strength") return ["strength", l.boss ? 1.2 : (l.done ? 1 : 0.6)];
   if (ex.kind === "stretch") return ["stretch", l.done ? 1 : 0.6];
   return ["mind", Math.min(1.2, l.actual / 300)];
+}
+/** Pflegepunkte, umgerechnet aufs eigene Wochenpensum (Standard-Level = unverändert) */
+function careWeight(l) {
+  const [k, w] = rawCareWeight(l), P = level().pensum;
+  const f = k === "strength" ? TARGETS.strengthSets / P.strengthSets : k === "stretch" ? TARGETS.stretchCount / P.stretchCount : TARGETS.neuroMinutes / P.neuroMinutes;
+  return [k, w * f];
 }
 
 /** Feste Streuung pro Eintrag (0,85…1,15), damit sich nichts genau vorhersagen lässt */
@@ -528,7 +553,8 @@ extend(store, {
       const W = week[key] ?? (week[key] = { s: 0, t: 0, m: 0, days: new Set(), done: new Set() });
       if (k === "strength") W.s++; else if (k === "stretch") W.t++; else W.m += Math.floor(l.actual / 60);
       W.days.add(day);
-      [W.s >= TARGETS.strengthSets, W.t >= TARGETS.stretchCount, W.m >= TARGETS.neuroMinutes, W.days.size >= TARGETS.activeDays]
+      const PT = level().pensum;
+      [W.s >= PT.strengthSets, W.t >= PT.stretchCount, W.m >= PT.neuroMinutes, W.days.size >= PT.activeDays]
         .forEach((ok, i) => { if (ok && !W.done.has(i)) { W.done.add(i); pts += CM.weeklyBonus; } });
       G += pts;
       kind[k] += pts * Math.exp(-(until - l.ts) / CM.shareMemoryMs);
@@ -655,6 +681,7 @@ extend(store, {
     for (const a of [...s.archive, ...(remote.archive || [])]) amap[a.id] = a;
     s.archive = Object.values(amap).sort((a, b) => a.released - b.released);
     if (remote.rests && remote.rests.length > s.rests.length) s.rests = remote.rests;
+    if (remote.level && !s.level) s.level = remote.level;
     const rc = remote.creature;
     if (rc) {
       const lc = s.creature;
@@ -673,7 +700,7 @@ extend(store, {
     if (remote.file) this.merge(remote.file);
     const s = this.state;
     const payload = { version: 3, exported: new Date().toISOString(), entries: s.log, deleted: s.deleted, trainer: s.trainer,
-      protein: s.protein, creature: s.creature, archive: s.archive, rests: s.rests };
+      protein: s.protein, creature: s.creature, archive: s.archive, rests: s.rests, level: s.level };
     const bytes = new TextEncoder().encode(JSON.stringify(payload));
     let bin = "";
     bytes.forEach(b => { bin += String.fromCharCode(b); });

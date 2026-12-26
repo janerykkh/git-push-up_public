@@ -256,3 +256,24 @@ export function installInfo() {
       button("VERSTANDEN", close, { fill: !deferredPrompt, color: C.fg })));
   document.getElementById("app").append(el);
 }
+
+// ---------------------------------------------------------------- Eingangsuntersuchung (Fitnesslevel)
+
+import { LEVELS } from "./core.js";
+export const pensumText = P => `${P.strengthSets} Kraftsätze · ${P.stretchCount}× Dehnen · ${P.neuroMinutes} Min Meditation · ${P.activeDays} Tage`;
+
+export function levelScreen() {
+  const c = store.state.creature;
+  const opt = id => {
+    const L = LEVELS[id];
+    return h("button.px.press", { type: "button", style: { display: "block", width: "100%", textAlign: "left", padding: "14px", background: C.panel }, onclick: () => { store.setLevel(id); actions.base(); } },
+      h("div.display", { style: { fontSize: "28px" } }, L.label),
+      h("div.tiny.muted", { style: { marginTop: "4px" } }, "WOCHENPENSUM: " + pensumText(L.pensum).toUpperCase()));
+  };
+  return h("div.screen", h("div.stack", { style: { gap: "14px" } },
+    h("div", label("EINGANGSUNTERSUCHUNG", ".signal"),
+      h("h1.display", { style: { fontSize: "38px", margin: "6px 0 0" } }, "WIE VIELE LIEGESTÜTZE SCHAFFST DU AM STÜCK?")),
+    h("p.small.muted", `Damit ${c ? c.name : "dein Wesen"} mit passenden Zielen startet. Saubere Liegestütze, ohne Pause, so wie du sie heute machen würdest.`),
+    opt("low"), opt("mid"), opt("high"),
+    h("p.tiny.muted", "Dein Wesen wächst auf jedem Level gleich schnell, wenn du dein Wochenpensum schaffst. Die Ziele passen sich danach jede Woche an dich an; ein Rekordtag in den Einstellungen misst es genau. Ändern geht jederzeit in den Einstellungen.")));
+}

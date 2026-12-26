@@ -1,8 +1,8 @@
 // Einstellungen: Brutkasten, Ruhemodus, Demo-Modus, Backup auf GitHub, Rekorde, Daten.
-import { store, MARKERS } from "./core.js";
+import { store, MARKERS, LEVELS } from "./core.js";
 import { h, C, block, button, toggle, pop, push, flash, addKids } from "./ui.js";
 import { recordView } from "./views.js";
-import { installInfo, isStandalone } from "./home.js";
+import { installInfo, isStandalone, pensumText } from "./home.js";
 
 export const BUILD = "web 2026.12.26";
 
@@ -36,6 +36,12 @@ export function settingsView(onNewEgg) {
         gap(), name, gap(),
         h("div.row", button("NAME SPEICHERN", () => { store.renameCreature(name.value); render(); }), button("NEUES EI", () => { confirm = "egg"; render(); }, { color: C.danger })),
         ask("egg", `${c.name} wird ohne Archiv-Eintrag gelöscht und du wählst ein neues Ei. Dein Protokoll bleibt.`, "NEUES EI WÄHLEN", () => { store.layNewEgg(); onNewEgg(); })) : null,
+      block("FITNESSLEVEL", { trailing: "LIEGESTÜTZE AM STÜCK" },
+        h("div.tabs", { style: { marginBottom: "10px" } }, ...Object.entries(LEVELS).map(([id, L]) =>
+          h("button" + ((s.level || "mid") === id ? ".on" : ""), { type: "button", onclick: () => { store.setLevel(id); render(); } }, L.label))),
+        h("p.small.muted", "Wochenpensum: " + pensumText(store.pensum) + ". " + (store.hasBaseline
+          ? "Deine Ziele kommen aus dem Rekordtag, das Level ändert nur das Pensum."
+          : "Ohne Rekordtag rechnet das Labor auch die Startziele aus dem Level.") + " Das Wachstum ist auf jedem Level gleich schnell.")),
       block("RUHEMODUS", {},
         toggle("Ruhemodus", store.resting, on => { store.setResting(on); render(); }),
         h("p.small.muted", "Für Krankheit oder Urlaub: solange der Ruhemodus an ist, wächst es nicht und baut nicht ab.")),

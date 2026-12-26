@@ -1,7 +1,7 @@
 // Einstieg: Daten laden, Grundbildschirm wählen, Aktionen verdrahten.
 import { store } from "./core.js";
 import { mount, setBase, push, pop, replaceTop } from "./ui.js";
-import { homeScreen, eggScreen, actions } from "./home.js";
+import { homeScreen, eggScreen, levelScreen, actions } from "./home.js";
 import { runExercise, pickerView, releaseView } from "./views.js";
 import { reportView } from "./report.js";
 import { settingsView } from "./settings.js";
@@ -11,7 +11,7 @@ mount(app);
 store.load();
 store.weeklyReview();
 
-function base() { setBase(store.needsHatching ? eggScreen() : homeScreen()); }
+function base() { setBase(store.needsHatching ? eggScreen() : store.state.level ? homeScreen() : levelScreen()); }
 
 /** GO: beste Übung jetzt; "passt gerade nicht" bringt die zweitbeste */
 function go(replace = false) {

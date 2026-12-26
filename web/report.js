@@ -1,5 +1,5 @@
 // Laborakte: Wochenpensum, Pflege, drehendes Körpermodell, Gewebeanalyse, Messwerte, Ziele, Verlauf, Archiv.
-import { store, EX, MUSCLES, MUSCLE_IDS, muscleLabel, CAT_LABEL, CAT_COLOR, TARGETS, startOfDay } from "./core.js";
+import { store, EX, MUSCLES, MUSCLE_IDS, muscleLabel, CAT_LABEL, CAT_COLOR, startOfDay } from "./core.js";
 import { h, C, PX, label, block, segBar, button, closeBtn, liveCanvas, pixelStroke, pop, pad2, resonanceDraw, addKids } from "./ui.js";
 import { runExercise } from "./views.js";
 import { creatureStill } from "./tank.js";
@@ -116,6 +116,7 @@ export function reportView(jump = "top") {
 }
 
 function weekly(b) {
+  const TARGETS = store.pensum;
   const row = (name, v, t, unit) => h("div", { style: { margin: "6px 0" } },
     h("div", { style: { display: "flex", justifyContent: "space-between", marginBottom: "3px" } }, label(name),
       h("span.mono.small" + (v >= t ? ".b.signal" : ""), `${Math.min(v, 999)}/${t}${unit}${v >= t ? " ✓" : ""}`)),

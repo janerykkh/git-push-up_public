@@ -1,6 +1,9 @@
 # git push-up
 
-**Ein Trainingsbegleiter fürs iPhone mit einem prozedural generierten Wesen, das mitwächst, wenn man sich um sich selbst kümmert.**
+**Ein Trainingsbegleiter mit einem prozedural generierten Wesen, das mitwächst, wenn man sich um sich selbst kümmert.**
+
+**▶ Ausprobieren im Browser: [janerykkh.github.io/git-push-up_public](https://janerykkh.github.io/git-push-up_public/)**
+(am besten auf dem Handy öffnen und zum Home-Bildschirm hinzufügen; in den Einstellungen gibt es einen Demo-Modus, der das Wachstum vorspult)
 
 Ein Knopf, eine passende Übung, zwei Minuten. Kraft, Dehnen oder fünf Minuten Meditation, ohne Plan und ohne nachzudenken.
 Im Glaskasten oben lebt ein kleines Alien-Wesen, das es so nur einmal gibt. Es wächst über rund zwei Monate
@@ -77,6 +80,7 @@ Pflanzen, Kryotanks, Ringscanner und Dunst nach Entfernung.
 | Bereich | Umsetzung |
 |---|---|
 | App | SwiftUI, iOS 17, keine Fremdbibliotheken, rund 7 000 Zeilen Swift |
+| Web-App | dieselbe App in reinem JavaScript (ES-Module, kein Build-Schritt, keine Bibliotheken), Labor-Raytracer im Web Worker, läuft als PWA |
 | Wesen | eigener Generator in reinem Swift: Zufallsgenerator mit Samen, Distanzfunktionen, Rasterung, Pixel-Schattierung; rendert im Hintergrund mit ~10 Bildern pro Sekunde |
 | Labor | Raytracer für Quader, Zylinder, Kugeln, Ringe und Rohre, Dunst nach Tiefe, geordnetes Dithering |
 | Übungswahl | deterministische Rangfolge aus Zielanteilen, Erschöpfung pro Muskel (mit Erholungszeiten je Muskelgruppe), Tageszeit und Entlastung |
@@ -95,6 +99,10 @@ Den Prototyp des Generators gab es zuerst als Webseite mit Reglern, bis das Auss
 
 ## Selbst bauen
 
+**Web:** Ordner mit einem beliebigen statischen Server ausliefern (`python3 -m http.server`) und `index.html` öffnen. Auf GitHub Pages läuft sie direkt aus dem Hauptordner.
+
+**iPhone:**
+
 1. `ios/GitPushUp.xcodeproj` in Xcode öffnen
 2. Target *GitPushUp* → *Signing & Capabilities* → Team auswählen (Personal Team reicht)
 3. iPhone anschließen, als Ziel wählen, Run
@@ -112,4 +120,15 @@ ios/GitPushUp/
   Views/      Bildschirme, Pixel-Bausteine
 ```
 
-Im Hauptordner liegt noch die erste Version als Web-App (HTML, JavaScript, GitHub Pages), aus der die iPhone-App hervorgegangen ist.
+Die Web-App liegt im Hauptordner (`index.html`) und in `web/`: dieselbe Logik wie in Swift, Zeile für Zeile übertragen,
+sodass Generator, Wachstum und Übungswahl in beiden Versionen gleich rechnen. Das Backup-Format ist identisch,
+ein Verlauf lässt sich also zwischen iPhone-App und Web-App übernehmen. Was im Browser fehlt: Pulsmessung und tägliche Erinnerung.
+
+```
+web/
+  core.js      Übungswahl, Trainer, Erschöpfung, Wachstum, Backup
+  gen.js       Generator für das Wesen
+  lab.js       Labor-Raytracer (labworker.js rechnet ihn im Hintergrund)
+  clearing.js  Brutstätte
+  home.js, views.js, report.js, settings.js   Bildschirme
+```

@@ -16,8 +16,10 @@ export function growColor(k) {
 /** h("div.a.b", {props}, ...kinder) */
 export function h(sel, props, ...kids) {
   if (props == null || typeof props !== "object" || props instanceof Node || Array.isArray(props)) { if (props != null) kids.unshift(props); props = {}; }
-  const [tag, ...cls] = sel.split(".");
+  const [head, ...cls] = sel.split(".");
+  const [tag, id] = head.split("#");
   const el = document.createElement(tag || "div");
+  if (id) el.id = id;
   if (cls.length) el.className = cls.join(" ");
   for (const [k, v] of Object.entries(props)) {
     if (v == null || v === false) continue;
@@ -257,3 +259,14 @@ export function resonanceDraw(ctx, W, H, t, calm, color = C.fg) {
   }
   pixelStroke(ctx, [pts], color);
 }
+
+// Fehler nicht still schlucken: kurz unten einblenden (hilft beim Testen auf dem Handy)
+function showError(msg) {
+  if (!root) return;
+  const el = h("div", { style: { position: "absolute", left: "8px", right: "8px", bottom: "calc(env(safe-area-inset-bottom) + 8px)", zIndex: 99,
+    background: C.danger, color: "#fff", padding: "8px 10px", fontSize: "11px", fontFamily: "var(--mono)" }, onclick: () => el.remove() }, "FEHLER: " + msg);
+  root.append(el);
+  setTimeout(() => el.remove(), 8000);
+}
+window.addEventListener("error", e => showError(e.message || String(e.error)));
+window.addEventListener("unhandledrejection", e => showError(String(e.reason?.message || e.reason)));
